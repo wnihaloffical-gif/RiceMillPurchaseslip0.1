@@ -10,8 +10,8 @@
 <body>
     <nav class="navbar navbar-dark bg-primary">
         <div class="container-fluid">
-            <span class="navbar-brand mb-0 h1">📊 Purchase Slip Reports</span>
-            <a href="/" class="btn btn-light">➕ New Purchase Slip</a>
+            <span class="navbar-brand mb-0 h1">Purchase Slip Reports</span>
+            <a href="/" class="btn btn-light">New Purchase Slip</a>
         </div>
     </nav>
 
@@ -23,7 +23,7 @@
                         <h4 class="mb-0">All Purchase Slips</h4>
                     </div>
                     <div class="col-md-6">
-                        <input type="text" class="form-control" id="searchInput" placeholder="🔍 Search by supplier or material...">
+                        <input type="text" class="form-control" id="searchInput" placeholder="Search by party or material...">
                     </div>
                 </div>
             </div>
@@ -34,10 +34,10 @@
                             <tr>
                                 <th>Bill No</th>
                                 <th>Date</th>
-                                <th>Supplier Name</th>
+                                <th>Party Name</th>
                                 <th>Material</th>
-                                <th>Quantity</th>
-                                <th>Net Total</th>
+                                <th>Net Weight</th>
+                                <th>Payable Amount</th>
                                 <th>Actions</th>
                             </tr>
                         </thead>
@@ -87,13 +87,13 @@
                 <tr>
                     <td>${slip.bill_no}</td>
                     <td>${slip.date}</td>
-                    <td>${slip.supplier_name || '-'}</td>
-                    <td>${slip.material_desc || '-'}</td>
-                    <td>${parseFloat(slip.quantity || 0).toFixed(2)}</td>
-                    <td>₹ ${parseFloat(slip.net_total || 0).toFixed(2)}</td>
+                    <td>${slip.party_name || '-'}</td>
+                    <td>${slip.material_name || '-'}</td>
+                    <td>${parseFloat(slip.net_weight || 0).toFixed(2)} kg</td>
+                    <td>₹ ${parseFloat(slip.payable_amount || 0).toFixed(2)}</td>
                     <td>
-                        <button class="btn btn-sm btn-primary" onclick="printSlip(${slip.id})">🖨️ Print</button>
-                        <button class="btn btn-sm btn-danger" onclick="deleteSlip(${slip.id})">🗑️ Delete</button>
+                        <button class="btn btn-sm btn-primary" onclick="printSlip(${slip.id})">Print</button>
+                        <button class="btn btn-sm btn-danger" onclick="deleteSlip(${slip.id})">Delete</button>
                     </td>
                 </tr>
             `).join('');
@@ -130,9 +130,9 @@
         document.getElementById('searchInput').addEventListener('input', function(e) {
             const searchTerm = e.target.value.toLowerCase();
             const filteredSlips = allSlips.filter(slip => {
-                const supplierName = (slip.supplier_name || '').toLowerCase();
-                const material = (slip.material_desc || '').toLowerCase();
-                return supplierName.includes(searchTerm) || material.includes(searchTerm);
+                const partyName = (slip.party_name || '').toLowerCase();
+                const material = (slip.material_name || '').toLowerCase();
+                return partyName.includes(searchTerm) || material.includes(searchTerm);
             });
             renderSlips(filteredSlips);
         });

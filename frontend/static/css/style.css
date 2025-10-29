@@ -26,6 +26,7 @@ body {
     margin: 20px 0 15px 0;
     font-weight: bold;
     font-size: 1.1rem;
+    border-bottom: 2px solid #003d82;
 }
 
 .form-label {
@@ -50,26 +51,34 @@ body {
     cursor: not-allowed;
 }
 
-.net-total-box {
+.computed-field {
+    background-color: #f8f9fa !important;
+    font-weight: 600;
+    color: #495057;
+    cursor: not-allowed;
+}
+
+.payable-box {
     background: linear-gradient(135deg, #28a745 0%, #218838 100%);
     color: white;
-    padding: 20px;
+    padding: 25px 30px;
     border-radius: 10px;
     display: flex;
     justify-content: space-between;
     align-items: center;
-    font-size: 1.3rem;
     font-weight: bold;
-    box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+    box-shadow: 0 6px 12px rgba(0,0,0,0.15);
 }
 
-.net-total-label {
-    font-size: 1.2rem;
+.payable-label {
+    font-size: 1.3rem;
 }
 
-.net-total-value {
-    font-size: 1.8rem;
+.payable-value {
+    font-size: 2rem;
     letter-spacing: 1px;
+    color: #fff;
+    text-shadow: 1px 1px 2px rgba(0,0,0,0.2);
 }
 
 .btn-primary {
@@ -114,7 +123,7 @@ body {
 }
 
 @media (max-width: 768px) {
-    .net-total-box {
+    .payable-box {
         flex-direction: column;
         text-align: center;
         gap: 10px;

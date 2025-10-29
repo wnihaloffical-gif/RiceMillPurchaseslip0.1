@@ -2,15 +2,27 @@ document.addEventListener('DOMContentLoaded', function() {
     const form = document.getElementById('purchaseForm');
     const dateInput = document.getElementById('date');
     const billNoInput = document.getElementById('bill_no');
-    const quantityInput = document.getElementById('quantity');
-    const rateInput = document.getElementById('rate');
-    const subtotalInput = document.getElementById('subtotal');
-    const totalDeductionsInput = document.getElementById('total_deductions');
-    const netTotalDisplay = document.getElementById('net_total');
     const clearBtn = document.getElementById('clearBtn');
 
-    dateInput.valueAsDate = new Date();
+    const bags = document.getElementById('bags');
+    const avgBagWeight = document.getElementById('avg_bag_weight');
+    const netWeight = document.getElementById('net_weight');
+    const rate = document.getElementById('rate');
+    const amount = document.getElementById('amount');
+    const bankCommission = document.getElementById('bank_commission');
+    const batavPercent = document.getElementById('batav_percent');
+    const batav = document.getElementById('batav');
+    const shortagePercent = document.getElementById('shortage_percent');
+    const shortage = document.getElementById('shortage');
+    const dalaliRate = document.getElementById('dalali_rate');
+    const dalali = document.getElementById('dalali');
+    const hammaliRate = document.getElementById('hammali_rate');
+    const hammali = document.getElementById('hammali');
+    const totalDeduction = document.getElementById('total_deduction');
+    const payableAmount = document.getElementById('payable_amount');
+    const paymentAmount = document.getElementById('payment_amount');
 
+    dateInput.valueAsDate = new Date();
     fetchNextBillNo();
 
     function fetchNextBillNo() {
@@ -25,31 +37,38 @@ document.addEventListener('DOMContentLoaded', function() {
             });
     }
 
-    function calculateTotals() {
-        const quantity = parseFloat(quantityInput.value) || 0;
-        const rate = parseFloat(rateInput.value) || 0;
-        const subtotal = quantity * rate;
+    function calculateFields() {
+        const bagsVal = parseFloat(bags.value) || 0;
+        const avgBagWeightVal = parseFloat(avgBagWeight.value) || 0;
+        const rateVal = parseFloat(rate.value) || 0;
+        const bankCommissionVal = parseFloat(bankCommission.value) || 0;
+        const batavPercentVal = parseFloat(batavPercent.value) || 1;
+        const shortagePercentVal = parseFloat(shortagePercent.value) || 1;
+        const dalaliRateVal = parseFloat(dalaliRate.value) || 10;
+        const hammaliRateVal = parseFloat(hammaliRate.value) || 10;
 
-        subtotalInput.value = subtotal.toFixed(2);
+        const netWeightVal = Math.round(bagsVal * avgBagWeightVal * 100) / 100;
+        const amountVal = Math.round(netWeightVal * rateVal * 100) / 100;
+        const batavVal = Math.round(amountVal * (batavPercentVal / 100) * 100) / 100;
+        const shortageVal = Math.round(amountVal * (shortagePercentVal / 100) * 100) / 100;
+        const dalaliVal = Math.round(netWeightVal * dalaliRateVal * 100) / 100;
+        const hammaliVal = Math.round(netWeightVal * hammaliRateVal * 100) / 100;
+        const totalDeductionVal = Math.round((bankCommissionVal + batavVal + shortageVal + dalaliVal + hammaliVal) * 100) / 100;
+        const payableAmountVal = Math.round((amountVal - totalDeductionVal) * 100) / 100;
 
-        const deductions = document.querySelectorAll('.deduction');
-        let totalDeductions = 0;
-
-        deductions.forEach(deduction => {
-            totalDeductions += parseFloat(deduction.value) || 0;
-        });
-
-        totalDeductionsInput.value = totalDeductions.toFixed(2);
-
-        const netTotal = subtotal - totalDeductions;
-        netTotalDisplay.textContent = netTotal.toFixed(2);
+        netWeight.value = netWeightVal.toFixed(2);
+        amount.value = amountVal.toFixed(2);
+        batav.value = batavVal.toFixed(2);
+        shortage.value = shortageVal.toFixed(2);
+        dalali.value = dalaliVal.toFixed(2);
+        hammali.value = hammaliVal.toFixed(2);
+        totalDeduction.value = totalDeductionVal.toFixed(2);
+        payableAmount.textContent = payableAmountVal.toFixed(2);
+        paymentAmount.value = payableAmountVal.toFixed(2);
     }
 
-    quantityInput.addEventListener('input', calculateTotals);
-    rateInput.addEventListener('input', calculateTotals);
-
-    document.querySelectorAll('.deduction').forEach(input => {
-        input.addEventListener('input', calculateTotals);
+    document.querySelectorAll('.calc-input').forEach(input => {
+        input.addEventListener('input', calculateFields);
     });
 
     form.addEventListener('submit', async function(e) {
@@ -61,6 +80,15 @@ document.addEventListener('DOMContentLoaded', function() {
         formData.forEach((value, key) => {
             data[key] = value;
         });
+
+        data['net_weight'] = netWeight.value;
+        data['amount'] = amount.value;
+        data['batav'] = batav.value;
+        data['shortage'] = shortage.value;
+        data['dalali'] = dalali.value;
+        data['hammali'] = hammali.value;
+        data['total_deduction'] = totalDeduction.value;
+        data['payable_amount'] = payableAmount.textContent;
 
         try {
             const response = await fetch('/api/add-slip', {
@@ -75,13 +103,11 @@ document.addEventListener('DOMContentLoaded', function() {
 
             if (result.success) {
                 alert('Purchase slip saved successfully!');
-
                 window.open(`/print/${result.slip_id}`, '_blank');
-
                 form.reset();
                 dateInput.valueAsDate = new Date();
                 fetchNextBillNo();
-                calculateTotals();
+                calculateFields();
             } else {
                 alert('Error saving slip: ' + result.message);
             }
@@ -96,9 +122,9 @@ document.addEventListener('DOMContentLoaded', function() {
             form.reset();
             dateInput.valueAsDate = new Date();
             fetchNextBillNo();
-            calculateTotals();
+            calculateFields();
         }
     });
 
-    calculateTotals();
+    calculateFields();
 });
